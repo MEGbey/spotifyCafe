@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background: #121212; color: white; min-height: 100vh; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: rgba(0,0,0,0.4); border-bottom: 1px solid #333; }
+        .navbar-brand { font-size: 1.2rem; font-weight: 600; color: #1DB954; }
+        .logout-btn { background: transparent; border: 1px solid #e91e63; color: #e91e63; padding: 7px 15px; border-radius: 20px; cursor: pointer; text-decoration: none; font-size: 0.85rem; transition: 0.3s; }
+        .logout-btn:hover { background: #e91e63; color: white; }
+        .container { max-width: 700px; margin: 40px auto; padding: 20px; }
+        .section { background: #282828; border-radius: 15px; padding: 25px; margin-bottom: 20px; border: 1px solid #333; }
+        .section h3 { margin-bottom: 15px; color: #1DB954; }
+        .status-badge { display: inline-block; padding: 8px 18px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; }
+        .connected { background: rgba(29,185,84,0.15); border: 1px solid #1DB954; color: #1DB954; }
+        .disconnected { background: rgba(233,30,99,0.15); border: 1px solid #e91e63; color: #e91e63; }
+        .btn { display: inline-block; padding: 10px 20px; border-radius: 20px; border: none; cursor: pointer; font-family: 'Poppins', sans-serif; font-weight: 600; transition: 0.3s; text-decoration: none; font-size: 0.9rem; margin-top: 12px; }
+        .btn-green { background: #1DB954; color: white; }
+        .btn-green:hover { background: #1ed760; }
+        .back-btn { color: #aaa; text-decoration: none; font-size: 0.85rem; margin-top: 20px; display: inline-block; }
+        .back-btn:hover { color: white; }
+        
+        /* Kara Liste Stilleri */
+        .blacklist-item { background: rgba(233,30,99,0.1); border: 1px solid #e91e63; color: #e91e63; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+        .blacklist-item i { cursor: pointer; opacity: 0.7; }
+        .blacklist-item i:hover { opacity: 1; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .input-group input { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #1e1e1e; color: white; outline: none; font-family: 'Poppins'; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand"><i class="fas fa-shield-alt"></i> Admin Paneli</div>
+        <a href="/admin/logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Çıkış</a>
+    </nav>
+
+    <div class="container">
+        <!-- Spotify Durumu -->
+        <div class="section">
+            <h3><i class="fab fa-spotify"></i> Spotify Bağlantısı</h3>
+            {% if spotify_connected %}
+                <span class="status-badge connected">✅ Bağlı</span>
+                <p style="color:#aaa; margin-top:10px; font-size:0.9rem;">Sistem aktif, müşteriler şarkı ekleyebilir.</p>
+            {% else %}
+                <span class="status-badge disconnected">❌ Bağlı Değil</span>
+                <p style="color:#aaa; margin-top:10px; font-size:0.9rem;">Sistemi başlatmak için Spotify'ı bağla.</p>
+                <br>
+                <a href="/login" class="btn btn-green"><i class="fab fa-spotify"></i> Spotify'ı Bağla</a>
+            {% endif %}
+        </div>
+
+        <!-- Kara Liste Yönetimi -->
+        <div class="section">
+            <h3><i class="fas fa-ban"></i> Kara Liste Yönetimi</h3>
+            <p style="color:#aaa; font-size:0.85rem; margin-bottom:15px;">Engellemek istediğiniz kelime veya sanatçı adını yazın.</p>
+            
+            <div class="input-group">
+                <input type="text" id="blacklist-input" placeholder="Örn: Arabesk, Sanatçı Adı...">
+                <button onclick="addToBlacklist()" class="btn btn-green" style="margin-top:0;">Ekle</button>
+            </div>
+
+            <div id="blacklist-container" style="display:flex; flex-wrap:wrap; gap:10px;">
+                <!-- Yasaklı kelimeler JS ile buraya gelecek -->
+            </div>
+        </div>
+
+        <!-- Playlist Kısıtlama (yakında) -->
+        <div class="section">
+            <h3><i class="fas fa-list"></i> Playlist Kısıtlama</h3>
+            <p style="color:#aaa; font-size:0.9rem;">Yakında eklenecek... 🔜</p>
+        </div>
+
+        <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> Müşteri sayfasına dön</a>
+    </div>
+
+    <script>
+        function loadBlacklist() {
+            $.getJSON('/admin/blacklist', function(data) {
+                $('#blacklist-container').empty();
+                data.blacklist.forEach(item => {
+                    $('#blacklist-container').append(`
+                        <div class="blacklist-item">
+                            ${item} 
+                            <i class="fas fa-times-circle" onclick="removeFromBlacklist('${item}')"></i>
+                        </div>
+                    `);
+                });
+            });
+        }
+
+        function addToBlacklist() {
+            let val = $('#blacklist-input').val().trim();
+            if(!val) return;
+            $.post('/admin/blacklist', {item: val}, function() {
+                $('#blacklist-input').val('');
+                loadBlacklist();
+            });
+        }
+
+        function removeFromBlacklist(val) {
+            $.ajax({
+                url: '/admin/blacklist',
+                type: 'DELETE',
+                data: {item: val},
+                success: function() {
+                    loadBlacklist();
+                }
+            });
+        }
+
+        // Sayfa yüklendiğinde listeyi getir
+        $(document).ready(loadBlacklist);
+
+        // Enter tuşu desteği
+        $('#blacklist-input').on('keypress', function(e) {
+            if(e.which === 13) addToBlacklist();
+        });
+    </script>
+</body>
+</html>

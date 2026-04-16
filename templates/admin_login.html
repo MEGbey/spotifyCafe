@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Girişi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background: #121212; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .card { background: #282828; padding: 40px; border-radius: 20px; width: 340px; text-align: center; border: 1px solid #333; }
+        .card i { font-size: 2.5rem; color: #1DB954; margin-bottom: 15px; }
+        h2 { margin-bottom: 25px; font-size: 1.3rem; }
+        input { width: 100%; padding: 13px 15px; border-radius: 10px; border: 1px solid #444; background: #1e1e1e; color: white; margin-bottom: 15px; font-family: 'Poppins', sans-serif; outline: none; font-size: 1rem; }
+        input:focus { border-color: #1DB954; }
+        button { width: 100%; padding: 13px; border-radius: 10px; border: none; background: #1DB954; color: white; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 1rem; transition: 0.3s; }
+        button:hover { background: #1ed760; }
+        .error { color: #e91e63; font-size: 0.85rem; margin-bottom: 12px; }
+        .back { display: block; margin-top: 15px; color: #aaa; font-size: 0.85rem; text-decoration: none; }
+        .back:hover { color: white; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <i class="fas fa-shield-alt"></i>
+        <h2>Admin Girişi</h2>
+        <form method="POST">
+            <input type="password" name="password" placeholder="Şifrenizi girin" autofocus>
+            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+            <button type="submit">Giriş Yap</button>
+        </form>
+        <a href="/" class="back"><i class="fas fa-arrow-left"></i> Müşteri sayfasına dön</a>
+    </div>
+</body>
+</html>

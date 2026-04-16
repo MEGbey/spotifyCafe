@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { background: #121212; color: white; font-family: sans-serif; padding: 50px; text-align: center; }
+        .status { padding: 20px; border-radius: 10px; display: inline-block; margin-top: 20px; }
+        .connected { background: #1DB954; }
+        .disconnected { background: #e91e63; }
+        .btn { background: white; color: black; padding: 10px 20px; border-radius: 20px; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Yönetim Paneli</h1>
+    
+    <div class="status {% if token_info %}connected{% else %}disconnected{% endif %}">
+        {% if token_info %}
+            <p>✅ Spotify Bağlı!</p>
+            <a href="/" class="btn">Müşteri Sayfasına Git</a>
+        {% else %}
+            <p>❌ Spotify Bağlı Değil!</p>
+            <a href="/login" class="btn">Spotify'ı Bağla</a>
+        {% endif %}
+    </div>
+</body>
+</html>

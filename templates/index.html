@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafee | Müzik Kutusu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%); color: white; min-height: 100vh; }
+
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 100; }
+        .navbar-brand { font-size: 1.3rem; font-weight: 600; color: #1DB954; }
+        .navbar-brand i { margin-right: 8px; }
+
+        .admin-btn { background: transparent; border: 1px solid #444; color: #aaa; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: 0.3s; }
+        .admin-btn:hover { border-color: #1DB954; color: #1DB954; }
+
+        .admin-menu { display: flex; align-items: center; gap: 10px; }
+        .admin-badge { background: rgba(29,185,84,0.15); border: 1px solid #1DB954; color: #1DB954; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; text-decoration: none; cursor: pointer; }
+        .admin-action-btn { background: transparent; border: 1px solid #e91e63; color: #e91e63; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; transition: 0.3s; text-decoration: none; }
+        .admin-action-btn:hover { background: #e91e63; color: white; }
+
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type=text] { flex: 1; padding: 15px 20px; border-radius: 30px; border: 1px solid #333; background: #282828; color: white; outline: none; transition: 0.3s; font-family: 'Poppins', sans-serif; }
+        input[type=text]:focus { border-color: #1DB954; box-shadow: 0 0 15px rgba(29,185,84,0.2); }
+        .btn-search { background: #1DB954; border: none; width: 52px; height: 52px; border-radius: 50%; color: white; cursor: pointer; transition: 0.3s; font-size: 1rem; }
+        .btn-search:hover { transform: scale(1.1); background: #1ed760; }
+
+        .track-card { background: rgba(255,255,255,0.05); margin-bottom: 12px; padding: 12px 16px; border-radius: 15px; display: flex; align-items: center; gap: 12px; transition: 0.3s; border: 1px solid transparent; width: 100%; }
+        .track-card:hover { background: rgba(255,255,255,0.1); border-color: #444; transform: translateY(-2px); }
+        .track-card.cooldown-card { opacity: 0.5; border-color: #e91e63 !important; }
+        .track-card img { width: 55px; height: 55px; border-radius: 8px; flex-shrink: 0; }
+        .track-info { flex: 1; text-align: left; overflow: hidden; }
+        .track-name { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-artist { font-size: 0.8rem; color: #b3b3b3; }
+        .add-btn { background: transparent; border: 2px solid #1DB954; color: #1DB954; padding: 7px 14px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: 0.3s; white-space: nowrap; }
+        .add-btn:hover { background: #1DB954; color: white; }
+        .cooldown-btn { background: transparent; border: 2px solid #e91e63; color: #e91e63; padding: 7px 14px; border-radius: 20px; font-weight: 600; cursor: not-allowed; white-space: nowrap; font-size: 0.75rem; }
+
+        .offline-card { background: #282828; padding: 40px; border-radius: 20px; text-align: center; }
+        .offline-card i { font-size: 3rem; color: #555; margin-bottom: 15px; display: block; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 999; justify-content: center; align-items: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: #282828; padding: 35px; border-radius: 20px; width: 320px; text-align: center; border: 1px solid #333; animation: fadeInDown 0.3s; position: relative; }
+        .modal h3 { margin-bottom: 20px; }
+        .modal input { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid #444; background: #1e1e1e; color: white; margin-bottom: 15px; font-family: 'Poppins', sans-serif; outline: none; }
+        .modal input:focus { border-color: #1DB954; }
+        .modal-btn { width: 100%; padding: 12px; border-radius: 10px; border: none; background: #1DB954; color: white; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: 0.3s; }
+        .modal-btn:hover { background: #1ed760; }
+        .modal-close { position: absolute; top: 10px; right: 15px; cursor: pointer; color: #aaa; font-size: 1.2rem; }
+        .modal-error { color: #e91e63; font-size: 0.85rem; margin-top: -10px; margin-bottom: 10px; display: none; }
+
+        #toast { visibility: hidden; min-width: 260px; max-width: 360px; color: white; text-align: center; border-radius: 30px; padding: 14px 20px; position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 9999; font-weight: 600; }
+        #toast.show { visibility: visible; animation: fadeInUp 0.4s, fadeOutDown 0.4s 2.5s; }
+        #toast.toast-success { background: #1a3a24; border: 1px solid #1DB954; }
+        #toast.toast-error { background: #3a1a1a; border: 1px solid #e91e63; }
+
+        .suggestions-box { position: absolute; top: 58px; left: 0; right: 52px; background: #1e1e1e; border: 1px solid #333; border-radius: 15px; overflow: hidden; z-index: 500; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .suggestion-item { display: flex; align-items: center; gap: 12px; padding: 10px 15px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid #2a2a2a; }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background: rgba(29,185,84,0.1); }
+        .suggestion-item img { width: 40px; height: 40px; border-radius: 6px; }
+        .suggestion-name { font-size: 0.9rem; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .suggestion-artist { font-size: 0.75rem; color: #aaa; }
+
+        .progress-wrap { padding: 0 5px; margin-top: 10px; }
+        .progress-times { display: flex; justify-content: space-between; font-size: 11px; color: #aaa; margin-bottom: 5px; }
+        .progress-track { background: #333; border-radius: 10px; height: 4px; width: 100%; overflow: hidden; }
+        .progress-fill { background: #1DB954; height: 4px; border-radius: 10px; width: 0%; transition: width 1s linear; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @keyframes fadeOutDown { from { opacity: 1; } to { opacity: 0; } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-brand"><i class="fab fa-spotify"></i> Cafee Müzik</div>
+    {% if admin_logged_in %}
+    <div class="admin-menu">
+        <a href="/admin/panel" class="admin-badge"><i class="fas fa-shield-alt"></i> Admin</a>
+        <a href="/admin/logout" class="admin-action-btn"><i class="fas fa-sign-out-alt"></i> Çıkış</a>
+        {% if not logged_in %}
+        <a href="/login" class="admin-action-btn" style="border-color:#1DB954; color:#1DB954;"><i class="fab fa-spotify"></i> Spotify Bağla</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <button class="admin-btn" onclick="openAdminModal()"><i class="fas fa-lock"></i> Admin</button>
+    {% endif %}
+</nav>
+
+{% if logged_in %}
+<div style="display:flex; gap:30px; margin:30px auto; padding:0 30px; max-width:1300px; align-items:flex-start;">
+
+    <div style="flex:1; min-width:0;">
+        <h1 style="font-weight:600; margin-bottom:5px; text-align:center;">Ne dinlemek istersin?</h1>
+        <p style="color:#aaa; font-size:0.9rem; margin-bottom:20px; text-align:center;">Şarkı veya sanatçı adı yaz, sıraya ekle ☕</p>
+
+        <div class="search-wrapper" style="position:relative; margin-bottom:20px; max-width:580px; margin-left:200px; margin-right:0;">
+            <div class="search-box">
+                <input type="text" id="search-query" placeholder="Şarkı veya sanatçı ara..." autocomplete="off">
+                <button class="btn-search" onclick="doSearch()"><i class="fas fa-search"></i></button>
+            </div>
+            <div id="suggestions" class="suggestions-box"></div>
+        </div>
+
+        <div id="results" style="max-width:580px; margin-left:450px; margin-right:0;"></div>
+    </div>
+
+    <div style="width:300px; flex-shrink:0; display:flex; flex-direction:column; gap:15px;">
+        <div id="player-box"></div>
+        <div id="top-tracks-box"></div>
+    </div>
+
+</div>
+
+{% else %}
+<div style="max-width:500px; margin:80px auto; padding:20px;">
+    <div class="offline-card animate__animated animate__fadeIn">
+        <i class="fas fa-music"></i>
+        <h2>Sistem Henüz Aktif Değil</h2>
+        <p style="color:#aaa; margin-top:10px;">İşletme sahibi sistemi henüz başlatmadı.<br>Lütfen bekleyin ☕</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="modal-overlay" id="adminModal">
+    <div class="modal">
+        <span class="modal-close" onclick="closeAdminModal()"><i class="fas fa-times"></i></span>
+        <h3><i class="fas fa-lock" style="color:#1DB954"></i> Admin Girişi</h3>
+        <input type="password" id="admin-password" placeholder="Şifre" onkeypress="if(event.which==13) adminLogin()">
+        <p class="modal-error" id="modal-error">Hatalı şifre!</p>
+        <button class="modal-btn" onclick="adminLogin()">Giriş Yap</button>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+    let debounceTimer;
+    let progressInterval = null;
+    let currentProgress = 0;
+    let currentDuration = 0;
+    let lastTrackKey = null;
+    let lastQuery = null; // Aktif arama sorgusunu takip eder
+
+    $('#search-query').on('input', function() {
+        let q = $(this).val().trim();
+        clearTimeout(debounceTimer);
+        if(q.length < 2) { $('#suggestions').hide().empty(); return; }
+        debounceTimer = setTimeout(function() {
+            $.getJSON('/search', {q: q}, function(data) {
+                $('#suggestions').empty();
+                if(!data.tracks || data.tracks.length === 0) { $('#suggestions').hide(); return; }
+                data.tracks.slice(0, 5).forEach(t => {
+                    let item = $(`
+                        <div class="suggestion-item">
+                            <img src="${t.image}" onerror="this.src='https://placehold.co/40x40/282828/555?text=🎵'">
+                            <div>
+                                <span class="suggestion-name">${t.name}</span>
+                                <span class="suggestion-artist">${t.artist}</span>
+                            </div>
+                        </div>
+                    `);
+                    item.on('click', function() {
+                        $('#search-query').val(t.name + ' ' + t.artist);
+                        $('#suggestions').hide().empty();
+                        doSearch();
+                    });
+                    $('#suggestions').append(item);
+                });
+                $('#suggestions').show();
+            });
+        }, 300);
+    });
+
+    $(document).on('click', function(e) {
+        if(!$(e.target).closest('.search-wrapper').length) { $('#suggestions').hide().empty(); }
+    });
+
+    $('#search-query').on('keypress', function(e) {
+        if(e.which === 13) { $('#suggestions').hide().empty(); doSearch(); }
+    });
+
+    function doSearch(silent = false) {
+        let q = $('#search-query').val();
+        if(!q) return;
+        lastQuery = q; // Aktif sorguyu kaydet
+        if(!silent) $('#results').html('<p style="color:#aaa; margin-top:20px;"><i class="fas fa-spinner fa-spin"></i> Aranıyor...</p>');
+        $.getJSON('/search', {q: q}, function(data) {
+            $('#results').empty();
+            if(!data.tracks || data.tracks.length === 0) {
+                $('#results').html('<p style="color:#aaa;">Sonuç bulunamadı.</p>');
+                return;
+            }
+            data.tracks.forEach((t, i) => {
+                let isCooldown = t.cooldown > 0;
+                let btnHtml = isCooldown
+                    ? `<button class="cooldown-btn" title="Bu şarkı yakın zamanda eklendi">
+                            <i class="fas fa-clock"></i> ${t.cooldown} şarkı sonra
+                       </button>`
+                    : `<button class="add-btn" onclick="addToQueue('${t.uri}', '${escapeQ(t.name)}', '${escapeQ(t.artist)}')">
+                            <i class="fas fa-plus"></i> Ekle
+                       </button>`;
+
+                $('#results').append(`
+                    <div class="track-card animate__animated animate__fadeInUp ${isCooldown ? 'cooldown-card' : ''}" style="animation-delay:${i*0.07}s">
+                        <img src="${t.image}" onerror="this.src='https://placehold.co/55x55/282828/555?text=🎵'">
+                        <div class="track-info">
+                            <span class="track-name">${t.name}</span>
+                            <span class="track-artist">${t.artist}</span>
+                        </div>
+                        ${btnHtml}
+                    </div>
+                `);
+            });
+        });
+    }
+
+    function escapeQ(str) {
+        return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function addToQueue(uri, name, artist) {
+        $.post('/add_to_queue', {
+            track_uri: uri,
+            track_name: name,
+            track_artist: artist
+        }, function(data) {
+            if(data.message) {
+                showToast('<i class="fas fa-check-circle"></i> ' + data.message, 'success');
+            } else {
+                showToast('<i class="fas fa-ban"></i> ' + data.error, 'error');
+            }
+            // Arama sonuçlarını güncelle (cooldown yansısın)
+            doSearch();
+        }).fail(function(xhr) {
+            let msg = xhr.responseJSON ? xhr.responseJSON.error : 'Bir hata oluştu.';
+            showToast('<i class="fas fa-ban"></i> ' + msg, 'error');
+            doSearch();
+        });
+    }
+
+    function openAdminModal() {
+        document.getElementById('adminModal').classList.add('active');
+        document.getElementById('admin-password').focus();
+    }
+    function closeAdminModal() {
+        document.getElementById('adminModal').classList.remove('active');
+        document.getElementById('admin-password').value = '';
+        document.getElementById('modal-error').style.display = 'none';
+    }
+    function adminLogin() {
+        let password = $('#admin-password').val();
+        $.post('/admin/login', { password: password }, function(data) {
+            if(data.success) { location.reload(); }
+            else { $('#modal-error').show(); }
+        });
+    }
+
+    function showToast(msg, type = 'success') {
+        let x = document.getElementById("toast");
+        x.innerHTML = msg;
+        x.className = 'show toast-' + type;
+        setTimeout(() => { x.className = x.className.replace("show", "").trim(); }, 3000);
+    }
+
+    function msToTime(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const min = Math.floor(totalSec / 60);
+        const sec = totalSec % 60;
+        return min + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    function startProgressTick() {
+        if(progressInterval) clearInterval(progressInterval);
+        progressInterval = setInterval(function() {
+            if(currentDuration <= 0) return;
+            currentProgress = Math.min(currentProgress + 1000, currentDuration);
+            let pct = (currentProgress / currentDuration) * 100;
+            $('#progress-fill').css('width', pct + '%');
+            $('#progress-time').text(msToTime(currentProgress));
+        }, 1000);
+    }
+
+    function loadPlayer() {
+        $.getJSON('/player', function(data) {
+            let html = '';
+            if(data.current) {
+                // Şarkı değiştiyse backend'e bildir (cooldown sayacı için)
+                let currentKey = data.current.name + '||' + data.current.artist;
+                if(lastTrackKey !== currentKey) {
+                    // Şu an çalan şarkıyı recently_played'e ekle
+                    let fd = new FormData();
+                    fd.append('track_name', data.current.name);
+                    fd.append('track_artist', data.current.artist);
+                    fetch('/track_played', { method: 'POST', body: fd });
+                }
+                lastTrackKey = currentKey;
+
+                currentProgress = data.current.progress_ms || 0;
+                currentDuration = data.current.duration_ms || 0;
+                let pct = currentDuration > 0 ? (currentProgress / currentDuration) * 100 : 0;
+                html += `
+                    <div style="background:#1e1e1e; padding:15px; border-radius:15px; margin-bottom:10px; text-align:center;">
+                        <div style="font-size:12px; color:#aaa; margin-bottom:4px;">🎵 Şu an çalan:</div>
+                        <div style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            ${data.current.name}
+                        </div>
+                        <div style="font-size:12px; color:#aaa; margin-bottom:10px;">${data.current.artist}</div>
+                        <div class="progress-wrap">
+                            <div class="progress-times">
+                                <span id="progress-time">${msToTime(currentProgress)}</span>
+                                <span id="duration-time">${msToTime(currentDuration)}</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="progress-fill" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                startProgressTick();
+            } else {
+                if(progressInterval) clearInterval(progressInterval);
+                html += `
+                    <div style="background:#1e1e1e; padding:15px; border-radius:15px; margin-bottom:10px; text-align:center; color:#555;">
+                        <i class="fas fa-music" style="font-size:1.5rem; margin-bottom:8px; display:block;"></i>
+                        Şu an çalan yok
+                    </div>
+                `;
+            }
+
+            if(data.queue && data.queue.length > 0) {
+                html += `<div style="background:#1e1e1e; padding:15px; border-radius:15px;"><b style="display:block; text-align:center; margin-bottom:10px;">⏭ Sıradakiler:</b>`;
+                data.queue.forEach((t, i) => {
+                    let bg = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.2)';
+                    html += `<div style="display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:8px; background:${bg}; margin-bottom:4px;">
+                        <span style="color:#1DB954; font-weight:700; font-size:0.8rem; min-width:22px;">${i+1}.</span>
+                        <span style="font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name} <span style="color:#aaa; font-size:0.75rem;">- ${t.artist}</span></span>
+                    </div>`;
+                });
+                html += `</div>`;
+            }
+
+            $('#player-box').html(html);
+        });
+    }
+
+    function loadTopTracks() {
+        $.getJSON('/top_tracks', function(data) {
+            if(!data.tracks || data.tracks.length === 0) return;
+            let html = `<div style="background:#1e1e1e; padding:15px; border-radius:15px; text-align:left;">
+                <b style="display:block; margin-bottom:12px; text-align:center;">🔥 Kafeye Özel Top 5</b>`;
+            data.tracks.forEach((t, i) => {
+                let isCooldown = t.cooldown > 0;
+                let btnHtml = isCooldown
+                    ? `<button class="cooldown-btn" style="padding:5px 8px; font-size:0.7rem;" title="${t.cooldown} şarkı sonra eklenebilir">
+                            <i class="fas fa-clock"></i> ${t.cooldown}
+                       </button>`
+                    : `<button class="add-btn" onclick="addToQueue('${t.uri}', '${escapeQ(t.name)}', '${escapeQ(t.artist)}')" style="padding:5px 10px; font-size:0.75rem;">
+                            <i class="fas fa-plus"></i>
+                       </button>`;
+                html += `
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; ${isCooldown ? 'opacity:0.5' : ''}">
+                        <span style="color:#1DB954; font-weight:700; width:20px;">${i+1}</span>
+                        <img src="${t.image}" style="width:40px; height:40px; border-radius:6px;" onerror="this.src='https://placehold.co/40x40/282828/555?text=🎵'">
+                        <div style="flex:1; overflow:hidden;">
+                            <span style="display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t.name}</span>
+                            <span style="font-size:0.75rem; color:#aaa;">${t.artist}</span>
+                        </div>
+                        ${btnHtml}
+                    </div>`;
+            });
+            html += `</div>`;
+            $('#top-tracks-box').html(html);
+        });
+    }
+
+    setInterval(loadPlayer, 5000);
+    loadPlayer();
+    loadTopTracks();
+</script>
+</body>
+</html>
